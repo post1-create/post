@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>작물보호제 사용약량·혼합 계산기 (해병대 에디션)</title>
+  <style>
+    :root {
+      --marine-red: #b71c1c;
+      --marine-red-dark: #7f0000;
+      --marine-red-light: #fdf2f2;
+      --marine-gold: #f5b400;
+      --marine-gold-soft: #ffe082;
+      --marine-dark: #171a1f;
+      --marine-charcoal: #252a32;
+      --marine-olive: #2f362d;
+      --border: #d5d9df;
+      --surface: #f4f5f7;
+      --card: #ffffff;
+      --text: #1f2328;
+      --muted: #5c6470;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background-color: #111317;
+      background-image:
+        radial-gradient(ellipse at 15% 12%, rgba(183, 28, 28, 0.28) 0%, transparent 45%),
+        radial-gradient(ellipse at 88% 82%, rgba(245, 180, 0, 0.14) 0%, transparent 42%),
+        repeating-linear-gradient(
+          -35deg,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 10px,
+          transparent 10px,
+          transparent 22px
+        );
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--surface);
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid rgba(245, 180, 0, 0.22);
+      border-right: 1px solid rgba(245, 180, 0, 0.22);
+    }
+
+    header {
+      padding: 15px 18px 13px;
+      background: linear-gradient(135deg, var(--marine-red-dark) 0%, var(--marine-red) 62%, #c62828 100%);
+      border-bottom: 4px solid var(--marine-gold);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .marine-badge {
+      background: var(--marine-gold);
+      color: var(--marine-dark);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 3px;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .header-sub {
+      margin-top: 4px;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.92);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--marine-dark);
+      border-bottom: 2px solid var(--marine-gold);
+      position: sticky;
+      top: 71px;
+      z-index: 19;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 3px;
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ced4de;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--marine-gold);
+      border-bottom-color: var(--marine-red);
+      background: var(--marine-charcoal);
+    }
+
+    main {
+      padding: 16px 14px 36px;
+      flex: 1;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .guide-text {
+      font-size: 13px;
+      color: #2c3138;
+      margin: 0 0 14px;
+      font-weight: 500;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 18px 0 8px;
+      color: var(--marine-red-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 4px;
+      height: 14px;
+      background: var(--marine-gold);
+      border-radius: 2px;
+    }
+
+    .section-title:first-of-type {
+      margin-top: 2px;
+    }
+
+    .calc-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--marine-red);
+      border-radius: 4px;
+      background: var(--card);
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .calc-body {
+      padding: 15px 13px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .input-row label {
+      width: 98px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #222;
+      flex-shrink: 0;
+    }
+
+    .input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-wrap input,
+    .mix-input,
+    .select-box {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #c3cad4;
+      border-radius: 3px;
+      font-size: 15px;
+      text-align: right;
+      outline: none;
+      background: #fff;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+
+    .select-box {
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .input-wrap input:focus,
+    .mix-input:focus,
+    .select-box:focus {
+      border-color: var(--marine-red);
+      box-shadow: 0 0 0 2px rgba(183, 28, 28, 0.14);
+    }
+
+    .unit {
+      font-size: 13px;
+      font-weight: 700;
+      color: #444;
+      width: 22px;
+      flex-shrink: 0;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 0 106px;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid #cfd5de;
+      background: #f5f6f8;
+      border-radius: 999px;
+      color: #262b33;
+      cursor: pointer;
+    }
+
+    .chip:active {
+      background: var(--marine-red);
+      border-color: var(--marine-red-dark);
+      color: #fff;
+    }
+
+    .result-bar {
+      background: var(--marine-dark);
+      border-top: 2px solid var(--marine-gold);
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+    }
+
+    .result-bar.right-only {
+      justify-content: flex-end;
+    }
+
+    .result-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e4e8ef;
+    }
+
+    .result-val-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .result-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--marine-gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-unit {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px 12px;
+      border: none;
+      border-bottom: 3px solid var(--marine-gold);
+      border-radius: 4px;
+      background: var(--marine-red);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-primary:active {
+      background: var(--marine-red-dark);
+    }
+
+    .btn-secondary {
+      padding: 7px 11px;
+      border: 1px solid var(--marine-red);
+      background: var(--marine-red-light);
+      color: var(--marine-red-dark);
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-reset-wrap {
+      text-align: center;
+      margin: 12px 0 6px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-reset {
+      padding: 8px 18px;
+      border: 1px solid #9aa2ad;
+      background: #fff;
+      color: #222;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .mix-summary {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--marine-charcoal);
+      color: #fff;
+      border-left: 4px solid var(--marine-gold);
+      border-radius: 3px;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mix-summary strong {
+      color: var(--marine-gold-soft);
+    }
+
+    .mix-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .mix-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--marine-red);
+      border-radius: 4px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .mix-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mix-name {
+      flex: 1;
+      padding: 7px 9px;
+      border: 1px solid #c3cad4;
+      border-radius: 3px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .btn-del {
+      border: 1px solid #e0a0a0;
+      background: #fff5f5;
+      color: var(--marine-red-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .mix-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .mix-input-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mix-result-box {
+      background: var(--marine-dark);
+      border: 1px solid var(--marine-gold);
+      border-radius: 4px;
+      padding: 8px 10px;
+      text-align: right;
+      color: #fff;
+    }
+
+    .mix-result-box .label {
+      display: block;
+      font-size: 11px;
+      color: #d6dce6;
+    }
+
+    .mix-result-box .val {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--marine-gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-add {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px;
+      border: 2px dashed var(--marine-red);
+      background: var(--marine-red-light);
+      color: var(--marine-red-dark);
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .fav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .fav-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--marine-gold);
+      border-radius: 4px;
+      padding: 11px 12px;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fav-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .fav-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #171a1f;
+      word-break: break-word;
+    }
+
+    .fav-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .fav-badge {
+      display: inline-block;
+      background: var(--marine-red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-right: 4px;
+    }
+
+    .fav-actions {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #666;
+      font-size: 13px;
+      padding: 22px 12px;
+      border: 1px dashed #c3cad4;
+      border-radius: 4px;
+      background: #fff;
+    }
+
+    .tip-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--marine-red);
+      border-radius: 3px;
+      font-size: 12.5px;
+      color: #2e343c;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    th, td {
+      padding: 9px 7px;
+      border: 1px solid #e1e5ea;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      background: var(--marine-red);
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      border-bottom: 2px solid var(--marine-gold);
+    }
+
+    td:first-child {
+      background: #f5f6f8;
+      font-weight: 700;
+      text-align: center;
+      color: var(--marine-red-dark);
+    }
+
+    tbody tr:hover td {
+      background: var(--marine-red-light);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--marine-dark);
+      color: var(--marine-gold);
+      border: 1px solid var(--marine-gold);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <div class="header-top">
+        <h1>작물보호제 사용약량·혼합 계산기</h1>
+        <span class="marine-badge">필승 · 해병대</span>
+      </div>
+      <div class="header-sub">
+        <span>서산농부 현장 방제 계산기</span>
+        <span>오프라인 저장 지원</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="single">사용약량</button>
+      <button class="tab-btn" data-tab="mix">혼합 계산</button>
+      <button class="tab-btn" data-tab="area">평수 물량</button>
+      <button class="tab-btn" data-tab="fav">즐겨찾기</button>
+      <button class="tab-btn" data-tab="table">조견표</button>
+    </nav>
+
+    <main>
+      <!-- 탭 1: 단일 사용약량 -->
+      <section id="tab-single" class="tab-panel active">
+        <p class="guide-text">사용할 물의 양과 희석배수를 입력하면 사용약량을 즉시 계산합니다.</p>
+
+        <div class="section-title">① 사용약량</div>
+        <div class="calc-card">
+          <div class="calc-body">
+            <div class="input-row">
+              <label for="s-water">사용할 물의 양</label>
+              <div class="input-wrap">
+                <input type="number" id="s-water" inputmode="decimal" placeholder="0" min="0" step="any" />
+                <span class="unit">L</span>
+              </div>
+            </div>
+            <div class="quick-chips">
+              <button type="button" class="chip" data-target="s-water" data-val="20">20L(말통)</button>
+              <button type="button" class="chip" data-target="s-water" data-val="100">100L</button>
+              <button type="button" class="chip" data-target="s-water" data-val="200">200L</button>
+              <button type="button" class="chip" data-target="s-water" data-val="500">500L</button>
+            </div>
+
+            <div class="input-row" style="margin-top: 12px;">
+              <label for="s-ratio">희석배수</label>
+              <div class="input-wrap">
+                <input type="number" id="s-ratio" inputmode="numeric" placeholder="0" min="0" step="any" />
+                <span class="unit">배</span>
+              </div>
+            </div>
+            <div class="quick-chips">
+              <button type="button" class="chip" data-target="s-ratio" data-val="500">500배</button>
+              <button type="button" class="chip" data-target="s-ratio" data-val="1000">1000배</button>
+              <button type="button" class="chip" data-target="s-ratio" data-val="2000">2000배</button>
+              <button type="button" class="chip" data-target="s-ratio" data-val="4000">4000배</button>
+            </div>
+          </div>
+          <div class="result-bar right-only">
+            <div class="result-val-wrap">
+              <span class="result-val" id="s-result">0</span>
+              <span class="result-unit">g(mL)</span>
+            </div>
+          </div>
+        </div>
+        <div class="btn-reset-wrap">
+          <button type="button" class="btn-reset" id="s-reset">초기화</button>
+        </div>
+
+        <div class="section-title">② 물 20L당 사용약량</div>
+        <div class="calc-card">
+          <div class="calc-body">
+            <div class="input-row">
+              <label for="s20-ratio">희석배수</label>
+              <div class="input-wrap">
+                <input type="number" id="s20-ratio" inputmode="numeric" placeholder="0" min="0" step="any" />
+                <span class="unit">배</span>
+              </div>
+            </div>
+          </div>
+          <div class="result-bar right-only">
+            <div class="result-val-wrap">
+              <span class="result-val" id="s20-result">0</span>
+              <span class="result-unit">g(mL)</span>
+            </div>
+          </div>
+        </div>
+        <div class="btn-reset-wrap">
+          <button type="button" class="btn-reset" id="s20-reset">초기화</button>
+        </div>
+      </section>
+
+      <!-- 탭 2: 혼합(혼용) 계산 -->
+      <section id="tab-mix" class="tab-panel">
+        <p class="guide-text">전체 물량을 기준으로 여러 약제의 투입량을 한 번에 계산합니다.</p>
+
+        <div class="calc-card">
+          <div class="calc-body">
+            <div class="input-row">
+              <label for="m-water">전체 물의 양</label>
+              <div class="input-wrap">
+                <input type="number" id="m-water" inputmode="decimal" value="20" min="0" step="any" />
+                <span class="unit">L</span>
+              </div>
+            </div>
+            <div class="quick-chips">
+              <button type="button" class="chip" data-target="m-water" data-val="20">20L</button>
+              <button type="button" class="chip" data-target="m-water" data-val="100">100L</button>
+              <button type="button" class="chip" data-target="m-water" data-val="200">200L</button>
+              <button type="button" class="chip" data-target="m-water" data-val="500">500L</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mix-summary">
+          <span>혼합 약제 <strong id="m-count">0</strong>종 · 총 약량 <strong id="m-total">0</strong> g(mL)</span>
+          <button type="button" class="btn-secondary" id="btn-copy-mix">배합표 복사</button>
+        </div>
+
+        <div class="mix-list" id="mix-list"></div>
+
+        <button type="button" class="btn-add" id="btn-add-mix">+ 약제 추가하기</button>
+
+        <div class="btn-reset-wrap">
+          <button type="button" class="btn-reset" id="m-reset">기본값 초기화</button>
+        </div>
+
+        <div class="tip-box">
+          <strong>혼합(혼용) 체크</strong><br />
+          • 희석 순서: <strong>수화제/입상수화제 → 액상수화제 → 유제/액제 → 전착제</strong><br />
+          • 저항성 예방을 위해 작용기작 번호가 다른 약제를 돌려 쓰세요.
+        </div>
+      </section>
+
+      <!-- 탭 3: 평수 기준 물량 -->
+      <section id="tab-area" class="tab-panel">
+        <p class="guide-text">살포 면적(평)과 기준 물량으로 예상 물량 및 20L 말통 횟수를 계산합니다.</p>
+
+        <div class="calc-card">
+          <div class="calc-body">
+            <div class="input-row">
+              <label for="a-pyeong">살포 면적</label>
+              <div class="input-wrap">
+                <input type="number" id="a-pyeong" inputmode="decimal" min="0" step="any" value="500" />
+                <span class="unit">평</span>
+              </div>
+            </div>
+            <div class="quick-chips">
+              <button type="button" class="chip" data-target="a-pyeong" data-val="100">100평</button>
+              <button type="button" class="chip" data-target="a-pyeong" data-val="300">300평</button>
+              <button type="button" class="chip" data-target="a-pyeong" data-val="500">500평</button>
+              <button type="button" class="chip" data-target="a-pyeong" data-val="600">600평</button>
+            </div>
+
+            <div class="input-row" style="margin-top: 12px;">
+              <label for="a-preset">살포 기준</label>
+              <div class="input-wrap">
+                <select id="a-preset" class="select-box">
+                  <option value="100">일반 밭·초화류 (100평당 100L)</option>
+                  <option value="150" selected>관목·조경수·화목류 (100평당 150L)</option>
+                  <option value="200">성목 과수·밀식 (100평당 200L)</option>
+                  <option value="60">저용량·미스트 (100평당 60L)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-row" style="margin-top: 10px;">
+              <label for="a-rate">100평당 물량</label>
+              <div class="input-wrap">
+                <input type="number" id="a-rate" inputmode="decimal" min="0" step="any" value="150" />
+                <span class="unit">L</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-bar">
+            <span class="result-label">예상 필요 물량</span>
+            <div class="result-val-wrap">
+              <span class="result-val" id="a-water-result">0</span>
+              <span class="result-unit">L</span>
+            </div>
+          </div>
+          <div class="result-bar" style="background: var(--marine-charcoal); border-top: 1px solid #3c434e;">
+            <span class="result-label">환산 면적 / 20L 말통</span>
+            <div class="result-val-wrap" style="font-size: 13px; color: #f0f2f5;">
+              <span id="a-sqm-result">0</span>㎡ · 약 <strong id="a-tank-result" style="color: var(--marine-gold);">0</strong>말
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-apply-area">계산된 물량을 혼합 계산 탭에 적용</button>
+      </section>
+
+      <!-- 탭 4: 즐겨찾기 -->
+      <section id="tab-fav" class="tab-panel">
+        <p class="guide-text">자주 쓰는 약제와 작용기작 메모를 저장해 혼합 계산 탭으로 바로 불러옵니다.</p>
+
+        <div class="calc-card">
+          <div class="calc-body">
+            <div class="input-row">
+              <label for="f-name">약제명</label>
+              <div class="input-wrap">
+                <input type="text" id="f-name" placeholder="예: 다이센엠45, 스미치온" style="text-align: left;" />
+              </div>
+            </div>
+            <div class="input-row">
+              <label for="f-ratio">희석배수</label>
+              <div class="input-wrap">
+                <input type="number" id="f-ratio" inputmode="numeric" placeholder="1000" min="0" step="any" />
+                <span class="unit">배</span>
+              </div>
+            </div>
+            <div class="input-row">
+              <label for="f-moa">작용기작/메모</label>
+              <div class="input-wrap">
+                <input type="text" id="f-moa" placeholder="예: 살균제 M3 / 살충제 1B" style="text-align: left;" />
+              </div>
+            </div>
+            <button type="button" class="btn-primary" id="btn-save-fav">즐겨찾기에 저장</button>
+          </div>
+        </div>
+
+        <div class="section-title">저장된 약제 목록</div>
+        <div class="fav-list" id="fav-list"></div>
+      </section>
+
+      <!-- 탭 5: 희석조견표 -->
+      <section id="tab-table" class="tab-panel">
+        <p class="guide-text">물량(L)과 희석배수에 따른 표준 사용약량 <strong>g(mL)</strong> 표입니다.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>희석배수</th>
+                <th>10L</th>
+                <th>20L</th>
+                <th>100L</th>
+                <th>200L</th>
+                <th>500L</th>
+              </tr>
+            </thead>
+            <tbody id="ref-table-body"></tbody>
+          </table>
+        </div>
+        <div class="tip-box">
+          <strong>계산 공식</strong><br />
+          사용약량 g(mL) = (사용할 물의 양 L × 1,000) ÷ 희석배수
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const FAV_KEY = 'marine_pesticide_calc_favs_v1';
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function formatAmount(val) {
+      if (!isFinite(val) || val <= 0) return '0';
+      return Number.isInteger(val) ? val.toString() : parseFloat(val.toFixed(1)).toString();
+    }
+
+    // 단일 계산
+    const sWater = document.getElementById('s-water');
+    const sRatio = document.getElementById('s-ratio');
+    const sResult = document.getElementById('s-result');
+
+    function calcSingle() {
+      const w = parseFloat(sWater.value);
+      const r = parseFloat(sRatio.value);
+      sResult.textContent = (w > 0 && r > 0) ? formatAmount((w * 1000) / r) : '0';
+    }
+    sWater.addEventListener('input', calcSingle);
+    sRatio.addEventListener('input', calcSingle);
+    document.getElementById('s-reset').addEventListener('click', () => {
+      sWater.value = '';
+      sRatio.value = '';
+      sResult.textContent = '0';
+    });
+
+    const s20Ratio = document.getElementById('s20-ratio');
+    const s20Result = document.getElementById('s20-result');
+    function calc20() {
+      const r = parseFloat(s20Ratio.value);
+      s20Result.textContent = r > 0 ? formatAmount((20 * 1000) / r) : '0';
+    }
+    s20Ratio.addEventListener('input', calc20);
+    document.getElementById('s20-reset').addEventListener('click', () => {
+      s20Ratio.value = '';
+      s20Result.textContent = '0';
+    });
+
+    // 빠른 칩
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const el = document.getElementById(chip.dataset.target);
+        el.value = chip.dataset.val;
+        el.dispatchEvent(new Event('input'));
+      });
+    });
+
+    // 혼합 계산
+    const mWater = document.getElementById('m-water');
+    const mixList = document.getElementById('mix-list');
+    const mCountEl = document.getElementById('m-count');
+    const mTotalEl = document.getElementById('m-total');
+
+    function createMixItem(defaultName = '', defaultRatio = '') {
+      const div = document.createElement('div');
+      div.className = 'mix-item';
+      div.innerHTML = `
+        <div class="mix-item-head">
+          <input type="text" class="mix-name" placeholder="약제명 (예: 살균제, 살충제)" value="${defaultName}" />
+          <button type="button" class="btn-del">삭제</button>
+        </div>
+        <div class="mix-grid">
+          <div class="mix-field">
+            <label>희석배수</label>
+            <div class="mix-input-group">
+              <input type="number" class="mix-input mix-ratio" inputmode="numeric" placeholder="1000" value="${defaultRatio}" min="0" step="any" />
+              <span class="unit">배</span>
+            </div>
+          </div>
+          <div class="mix-result-box">
+            <span class="label">넣을 양</span>
+            <span class="val mix-val">0</span> <span style="font-size:12px;">g(mL)</span>
+          </div>
+        </div>
+      `;
+      div.querySelector('.mix-ratio').addEventListener('input', calcAllMix);
+      div.querySelector('.mix-name').addEventListener('input', calcAllMix);
+      div.querySelector('.btn-del').addEventListener('click', () => {
+        div.remove();
+        calcAllMix();
+      });
+      mixList.appendChild(div);
+      calcAllMix();
+    }
+
+    function calcAllMix() {
+      const w = parseFloat(mWater.value) || 0;
+      const items = document.querySelectorAll('.mix-item');
+      let sum = 0;
+      items.forEach(item => {
+        const r = parseFloat(item.querySelector('.mix-ratio').value) || 0;
+        const amt = (w > 0 && r > 0) ? (w * 1000) / r : 0;
+        item.querySelector('.mix-val').textContent = formatAmount(amt);
+        sum += amt;
+      });
+      mCountEl.textContent = items.length;
+      mTotalEl.textContent = formatAmount(sum);
+    }
+
+    mWater.addEventListener('input', calcAllMix);
+    document.getElementById('btn-add-mix').addEventListener('click', () => createMixItem());
+    document.getElementById('m-reset').addEventListener('click', () => {
+      mWater.value = '20';
+      mixList.innerHTML = '';
+      createMixItem('살균제 (예시)', '1000');
+      createMixItem('살충제 (예시)', '2000');
+      showToast('기본값으로 초기화했습니다.');
+    });
+
+    document.getElementById('btn-copy-mix').addEventListener('click', async () => {
+      const w = mWater.value || '0';
+      const lines = [`[방제 배합표 / 물 ${w}L]`];
+      document.querySelectorAll('.mix-item').forEach((item, i) => {
+        const name = item.querySelector('.mix-name').value.trim() || `약제 ${i + 1}`;
+        const ratio = item.querySelector('.mix-ratio').value || '0';
+        const amt = item.querySelector('.mix-val').textContent;
+        lines.push(`- ${name} (${ratio}배): ${amt} g(mL)`);
+      });
+      const text = lines.join('
+');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('배합표를 복사했습니다.');
+      } catch {
+        showToast('복사 권한을 확인해 주세요.');
+      }
+    });
+
+    createMixItem('살균제 (예시)', '1000');
+    createMixItem('살충제 (예시)', '2000');
+
+    // 평수 물량
+    const aPyeong = document.getElementById('a-pyeong');
+    const aPreset = document.getElementById('a-preset');
+    const aRate = document.getElementById('a-rate');
+    const aWaterResult = document.getElementById('a-water-result');
+    const aSqmResult = document.getElementById('a-sqm-result');
+    const aTankResult = document.getElementById('a-tank-result');
+
+    function calcArea() {
+      const p = parseFloat(aPyeong.value) || 0;
+      const rate = parseFloat(aRate.value) || 0;
+      const water = (p / 100) * rate;
+      aWaterResult.textContent = formatAmount(water);
+      aSqmResult.textContent = Math.round(p * 3.3058).toLocaleString();
+      aTankResult.textContent = water > 0 ? formatAmount(water / 20) : '0';
+    }
+
+    aPreset.addEventListener('change', () => {
+      aRate.value = aPreset.value;
+      calcArea();
+    });
+    aPyeong.addEventListener('input', calcArea);
+    aRate.addEventListener('input', calcArea);
+
+    document.getElementById('btn-apply-area').addEventListener('click', () => {
+      const w = parseFloat(aWaterResult.textContent) || 0;
+      if (w > 0) {
+        mWater.value = w;
+        calcAllMix();
+        switchTab('mix');
+        showToast(`혼합 계산에 ${w}L 적용`);
+      } else {
+        showToast('면적과 물량을 입력해 주세요.');
+      }
+    });
+    calcArea();
+
+    // 즐겨찾기
+    const favListEl = document.getElementById('fav-list');
+    const fName = document.getElementById('f-name');
+    const fRatio = document.getElementById('f-ratio');
+    const fMoa = document.getElementById('f-moa');
+
+    function loadFavs() {
+      try {
+        const raw = localStorage.getItem(FAV_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveFavs(list) {
+      try {
+        localStorage.setItem(FAV_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function renderFavs() {
+      const favs = loadFavs();
+      favListEl.innerHTML = '';
+      if (favs.length === 0) {
+        favListEl.innerHTML = '<div class="empty-msg">저장된 약제가 없습니다.<br />위 입력칸에 자주 쓰는 약제를 추가해 보세요.</div>';
+        return;
+      }
+
+      favs.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'fav-item';
+        const badge = item.moa ? `<span class="fav-badge">${item.moa}</span>` : '';
+        div.innerHTML = `
+          <div class="fav-info">
+            <div class="fav-title">${item.name}</div>
+            <div class="fav-meta">${badge}희석배수 ${Number(item.ratio).toLocaleString()}배 (20L당 ${formatAmount(20000 / Number(item.ratio))}g/mL)</div>
+          </div>
+          <div class="fav-actions">
+            <button type="button" class="btn-secondary btn-use-fav">추가</button>
+            <button type="button" class="btn-del btn-del-fav">삭제</button>
+          </div>
+        `;
+        div.querySelector('.btn-use-fav').addEventListener('click', () => {
+          const displayName = item.moa ? `${item.name} (${item.moa})` : item.name;
+          createMixItem(displayName, item.ratio);
+          switchTab('mix');
+          showToast(`${item.name} 추가됨`);
+        });
+        div.querySelector('.btn-del-fav').addEventListener('click', () => {
+          const next = loadFavs().filter((_, i) => i !== idx);
+          saveFavs(next);
+          renderFavs();
+          showToast('삭제되었습니다.');
+        });
+        favListEl.appendChild(div);
+      });
+    }
+
+    document.getElementById('btn-save-fav').addEventListener('click', () => {
+      const name = fName.value.trim();
+      const ratio = parseFloat(fRatio.value);
+      const moa = fMoa.value.trim();
+      if (!name || !ratio || ratio <= 0) {
+        showToast('약제명과 희석배수를 입력해 주세요.');
+        return;
+      }
+      const favs = loadFavs();
+      favs.unshift({ name, ratio, moa });
+      saveFavs(favs);
+      fName.value = '';
+      fRatio.value = '';
+      fMoa.value = '';
+      renderFavs();
+      showToast('즐겨찾기에 저장됨');
+    });
+    renderFavs();
+
+    // 조견표
+    const ratios = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000];
+    const waters = [10, 20, 100, 200, 500];
+    const tbody = document.getElementById('ref-table-body');
+    ratios.forEach(r => {
+      const tr = document.createElement('tr');
+      const tdRatio = document.createElement('td');
+      tdRatio.textContent = r.toLocaleString() + '배';
+      tr.appendChild(tdRatio);
+      waters.forEach(w => {
+        const td = document.createElement('td');
+        td.textContent = formatAmount((w * 1000) / r);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  </script>
+</body>
+</html>
