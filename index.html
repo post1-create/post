@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>작물보호제 사용약량·혼합 계산기 (해병대 에디션)</title>
+  <title>작물보호제 사용약량·혼합 계산기 (서산농부 에디션)</title>
   <style>
+    /* 해병대 테마 토큰: 진홍색, 황금색, 다크 차콜 */
     :root {
       --marine-red: #b71c1c;
       --marine-red-dark: #7f0000;
@@ -13,7 +14,6 @@
       --marine-gold-soft: #ffe082;
       --marine-dark: #171a1f;
       --marine-charcoal: #252a32;
-      --marine-olive: #2f362d;
       --border: #d5d9df;
       --surface: #f4f5f7;
       --card: #ffffff;
@@ -29,7 +29,7 @@
     body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
       background-color: #111317;
       background-image:
         radial-gradient(ellipse at 15% 12%, rgba(183, 28, 28, 0.28) 0%, transparent 45%),
@@ -46,6 +46,7 @@
     }
 
     .app-container {
+      width: 100%;
       max-width: 520px;
       margin: 0 auto;
       min-height: 100vh;
@@ -55,6 +56,160 @@
       flex-direction: column;
       border-left: 1px solid rgba(245, 180, 0, 0.22);
       border-right: 1px solid rgba(245, 180, 0, 0.22);
+      position: relative;
+    }
+
+    /* 시작 전환 화면 (서산농부 에디션) */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(183, 28, 28, 0.42) 0%, transparent 55%),
+        linear-gradient(165deg, #0d1014 0%, #171a1f 55%, #1d221b 100%);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(23, 26, 31, 0.96);
+      border: 1px solid rgba(245, 180, 0, 0.45);
+      border-top: 5px solid var(--marine-red);
+      border-radius: 10px;
+      padding: 26px 22px 22px;
+      color: #fff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .intro-emblem {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 180, 0, 0.14);
+      border: 1px solid var(--marine-gold);
+      color: var(--marine-gold);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .intro-title {
+      margin: 14px 0 8px;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      color: #fff;
+    }
+
+    .intro-title span {
+      color: var(--marine-gold);
+    }
+
+    .intro-edition-card {
+      display: inline-block;
+      margin: 2px auto 14px;
+      padding: 7px 16px;
+      background: linear-gradient(135deg, rgba(183, 28, 28, 0.35), rgba(245, 180, 0, 0.18));
+      border: 1px solid rgba(245, 180, 0, 0.7);
+      border-radius: 8px;
+      color: var(--marine-gold-soft);
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .intro-sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: #cfd6e0;
+    }
+
+    .intro-features {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 12.5px;
+      color: #e4e8ef;
+    }
+
+    .intro-features div {
+      margin-bottom: 6px;
+    }
+
+    .intro-features div:last-child {
+      margin-bottom: 0;
+    }
+
+    .intro-features strong {
+      color: var(--marine-gold-soft);
+    }
+
+    .btn-enter {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-bottom: 4px solid var(--marine-gold);
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--marine-red-dark), var(--marine-red));
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      letter-spacing: -0.2px;
+    }
+
+    .btn-enter:active {
+      transform: translateY(1px);
+    }
+
+    .intro-foot {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #a9b2bf;
+    }
+
+    .intro-foot label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .intro-progress {
+      height: 4px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+
+    .intro-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--marine-red), var(--marine-gold));
+      transition: width 2.2s linear;
     }
 
     header {
@@ -77,10 +232,17 @@
 
     header h1 {
       margin: 0;
-      font-size: 17.5px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: -0.3px;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .marine-badge {
@@ -89,10 +251,22 @@
       font-size: 11px;
       font-weight: 900;
       padding: 3px 8px;
-      border-radius: 3px;
+      border-radius: 4px;
       letter-spacing: 0.2px;
       white-space: nowrap;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-intro-reopen {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 224, 130, 0.7);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .header-sub {
@@ -179,7 +353,7 @@
     .calc-card {
       border: 1px solid var(--border);
       border-top: 3px solid var(--marine-red);
-      border-radius: 4px;
+      border-radius: 6px;
       background: var(--card);
       overflow: hidden;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
@@ -221,7 +395,7 @@
       width: 100%;
       padding: 9px 10px;
       border: 1px solid #c3cad4;
-      border-radius: 3px;
+      border-radius: 6px;
       font-size: 15px;
       text-align: right;
       outline: none;
@@ -317,7 +491,7 @@
       padding: 11px 12px;
       border: none;
       border-bottom: 3px solid var(--marine-gold);
-      border-radius: 4px;
+      border-radius: 6px;
       background: var(--marine-red);
       color: #fff;
       font-size: 14px;
@@ -337,7 +511,7 @@
       color: var(--marine-red-dark);
       font-size: 12px;
       font-weight: 700;
-      border-radius: 3px;
+      border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -358,7 +532,7 @@
       color: #222;
       font-size: 13px;
       font-weight: 700;
-      border-radius: 3px;
+      border-radius: 6px;
       cursor: pointer;
     }
 
@@ -368,7 +542,7 @@
       background: var(--marine-charcoal);
       color: #fff;
       border-left: 4px solid var(--marine-gold);
-      border-radius: 3px;
+      border-radius: 6px;
       font-size: 12.5px;
       display: flex;
       justify-content: space-between;
@@ -390,7 +564,7 @@
     .mix-item {
       border: 1px solid var(--border);
       border-left: 4px solid var(--marine-red);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 12px;
       background: #fff;
     }
@@ -407,7 +581,7 @@
       flex: 1;
       padding: 7px 9px;
       border: 1px solid #c3cad4;
-      border-radius: 3px;
+      border-radius: 6px;
       font-size: 14px;
       font-weight: 600;
     }
@@ -419,7 +593,7 @@
       font-size: 12px;
       font-weight: 700;
       padding: 6px 9px;
-      border-radius: 3px;
+      border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -448,7 +622,7 @@
     .mix-result-box {
       background: var(--marine-dark);
       border: 1px solid var(--marine-gold);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 8px 10px;
       text-align: right;
       color: #fff;
@@ -476,7 +650,7 @@
       color: var(--marine-red-dark);
       font-size: 14px;
       font-weight: 700;
-      border-radius: 4px;
+      border-radius: 6px;
       cursor: pointer;
     }
 
@@ -490,7 +664,7 @@
     .fav-item {
       border: 1px solid var(--border);
       border-left: 4px solid var(--marine-gold);
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 11px 12px;
       background: #fff;
       display: flex;
@@ -540,7 +714,7 @@
       font-size: 13px;
       padding: 22px 12px;
       border: 1px dashed #c3cad4;
-      border-radius: 4px;
+      border-radius: 6px;
       background: #fff;
     }
 
@@ -550,7 +724,7 @@
       background: #fff;
       border: 1px solid var(--border);
       border-left: 4px solid var(--marine-red);
-      border-radius: 3px;
+      border-radius: 6px;
       font-size: 12.5px;
       color: #2e343c;
     }
@@ -558,7 +732,7 @@
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 4px;
+      border-radius: 6px;
       background: #fff;
     }
 
@@ -610,7 +784,7 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
-      z-index: 50;
+      z-index: 120;
       white-space: nowrap;
     }
 
@@ -618,14 +792,55 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    @media (max-width: 420px) {
+      .quick-chips {
+        margin-left: 0;
+      }
+      .header-top {
+        flex-wrap: wrap;
+      }
+    }
   </style>
 </head>
 <body>
+  <!-- 시작 전환 화면: 서산농부 에디션 인트로 -->
+  <div class="intro-overlay" id="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro-card">
+      <div class="intro-emblem">서산농부 에디션</div>
+      <h2 class="intro-title" id="intro-title"><span>서산농부</span> 방제 계산기</h2>
+      <div class="intro-edition-card">서산농부 에디션</div>
+      <p class="intro-sub">현장 기준 · 오프라인 사용 가능</p>
+
+      <div class="intro-features">
+        <div>• <strong>단일·혼합 계산:</strong> 말통(20L)부터 대용량 탱크까지 즉시 산출</div>
+        <div>• <strong>평수 물량 연동:</strong> 면적 입력 후 혼합 계산 탭으로 바로 적용</div>
+        <div>• <strong>즐겨찾기 &amp; 복사:</strong> 작용기작 메모 저장 및 배합표 원터치 복사</div>
+      </div>
+
+      <button type="button" class="btn-enter" id="btn-enter-app">계산기 바로 시작하기</button>
+
+      <div class="intro-foot">
+        <label>
+          <input type="checkbox" id="chk-skip-intro" />
+          다음부터 전환화면 생략
+        </label>
+        <span id="intro-auto-label">2.2초 후 자동 전환</span>
+      </div>
+      <div class="intro-progress">
+        <div class="intro-progress-bar" id="intro-progress-bar"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="app-container">
     <header>
       <div class="header-top">
         <h1>작물보호제 사용약량·혼합 계산기</h1>
-        <span class="marine-badge">필승 · 해병대</span>
+        <div class="header-actions">
+          <span class="marine-badge">서산농부</span>
+          <button type="button" class="btn-intro-reopen" id="btn-reopen-intro">전환화면</button>
+        </div>
       </div>
       <div class="header-sub">
         <span>서산농부 현장 방제 계산기</span>
@@ -657,7 +872,7 @@
               </div>
             </div>
             <div class="quick-chips">
-              <button type="button" class="chip" data-target="s-water" data-val="20">20L(말통)</button>
+              <button type="button" class="chip" data-target="s-water" data-val="20">20L</button>
               <button type="button" class="chip" data-target="s-water" data-val="100">100L</button>
               <button type="button" class="chip" data-target="s-water" data-val="200">200L</button>
               <button type="button" class="chip" data-target="s-water" data-val="500">500L</button>
@@ -874,285 +1089,362 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const FAV_KEY = 'marine_pesticide_calc_favs_v1';
-    const toastEl = document.getElementById('toast');
-    let toastTimer = null;
+    (function () {
+      const FAV_KEY = 'seosan_pesticide_calc_favs_v1';
+      const SKIP_INTRO_KEY = 'seosan_farmer_skip_intro_v1';
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      let introTimer = null;
 
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
-    }
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+      }
 
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
-    }
+      // 서산농부 전환화면 제어
+      const introOverlay = document.getElementById('intro-overlay');
+      const introBar = document.getElementById('intro-progress-bar');
+      const introAutoLabel = document.getElementById('intro-auto-label');
+      const chkSkipIntro = document.getElementById('chk-skip-intro');
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
+      function closeIntro(withToast = false) {
+        clearTimeout(introTimer);
+        introOverlay.classList.add('hidden');
+        if (withToast) showToast('서산농부 계산기 시작');
+      }
 
-    function formatAmount(val) {
-      if (!isFinite(val) || val <= 0) return '0';
-      return Number.isInteger(val) ? val.toString() : parseFloat(val.toFixed(1)).toString();
-    }
+      function openIntro() {
+        clearTimeout(introTimer);
+        introBar.style.transition = 'none';
+        introBar.style.width = '0%';
+        introOverlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            introBar.style.transition = 'width 2.2s linear';
+            introBar.style.width = '100%';
+          });
+        });
+        introAutoLabel.textContent = '2.2초 후 자동 전환';
+        introTimer = setTimeout(() => closeIntro(false), 2250);
+      }
 
-    // 단일 계산
-    const sWater = document.getElementById('s-water');
-    const sRatio = document.getElementById('s-ratio');
-    const sResult = document.getElementById('s-result');
+      document.getElementById('btn-enter-app').addEventListener('click', () => closeIntro(true));
+      document.getElementById('btn-reopen-intro').addEventListener('click', openIntro);
 
-    function calcSingle() {
-      const w = parseFloat(sWater.value);
-      const r = parseFloat(sRatio.value);
-      sResult.textContent = (w > 0 && r > 0) ? formatAmount((w * 1000) / r) : '0';
-    }
-    sWater.addEventListener('input', calcSingle);
-    sRatio.addEventListener('input', calcSingle);
-    document.getElementById('s-reset').addEventListener('click', () => {
-      sWater.value = '';
-      sRatio.value = '';
-      sResult.textContent = '0';
-    });
-
-    const s20Ratio = document.getElementById('s20-ratio');
-    const s20Result = document.getElementById('s20-result');
-    function calc20() {
-      const r = parseFloat(s20Ratio.value);
-      s20Result.textContent = r > 0 ? formatAmount((20 * 1000) / r) : '0';
-    }
-    s20Ratio.addEventListener('input', calc20);
-    document.getElementById('s20-reset').addEventListener('click', () => {
-      s20Ratio.value = '';
-      s20Result.textContent = '0';
-    });
-
-    // 빠른 칩
-    document.querySelectorAll('.chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const el = document.getElementById(chip.dataset.target);
-        el.value = chip.dataset.val;
-        el.dispatchEvent(new Event('input'));
+      chkSkipIntro.addEventListener('change', (e) => {
+        try {
+          localStorage.setItem(SKIP_INTRO_KEY, e.target.checked ? '1' : '0');
+        } catch (err) {
+          // 스토리지 접근 불가 시 무시
+        }
+        if (e.target.checked) {
+          clearTimeout(introTimer);
+          introAutoLabel.textContent = '생략 설정됨';
+        } else {
+          openIntro();
+        }
       });
-    });
 
-    // 혼합 계산
-    const mWater = document.getElementById('m-water');
-    const mixList = document.getElementById('mix-list');
-    const mCountEl = document.getElementById('m-count');
-    const mTotalEl = document.getElementById('m-total');
+      (function initIntro() {
+        let skip = false;
+        try {
+          skip = localStorage.getItem(SKIP_INTRO_KEY) === '1';
+        } catch (err) {
+          skip = false;
+        }
+        chkSkipIntro.checked = skip;
+        if (skip) {
+          introOverlay.classList.add('hidden');
+        } else {
+          openIntro();
+        }
+      })();
 
-    function createMixItem(defaultName = '', defaultRatio = '') {
-      const div = document.createElement('div');
-      div.className = 'mix-item';
-      div.innerHTML = `
-        <div class="mix-item-head">
-          <input type="text" class="mix-name" placeholder="약제명 (예: 살균제, 살충제)" value="${defaultName}" />
-          <button type="button" class="btn-del">삭제</button>
-        </div>
-        <div class="mix-grid">
-          <div class="mix-field">
-            <label>희석배수</label>
-            <div class="mix-input-group">
-              <input type="number" class="mix-input mix-ratio" inputmode="numeric" placeholder="1000" value="${defaultRatio}" min="0" step="any" />
-              <span class="unit">배</span>
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      function formatAmount(val) {
+        if (!isFinite(val) || val <= 0) return '0';
+        return Number.isInteger(val) ? val.toString() : parseFloat(val.toFixed(1)).toString();
+      }
+
+      // 단일 계산
+      const sWater = document.getElementById('s-water');
+      const sRatio = document.getElementById('s-ratio');
+      const sResult = document.getElementById('s-result');
+
+      function calcSingle() {
+        const w = parseFloat(sWater.value);
+        const r = parseFloat(sRatio.value);
+        sResult.textContent = (w > 0 && r > 0) ? formatAmount((w * 1000) / r) : '0';
+      }
+      sWater.addEventListener('input', calcSingle);
+      sRatio.addEventListener('input', calcSingle);
+      document.getElementById('s-reset').addEventListener('click', () => {
+        sWater.value = '';
+        sRatio.value = '';
+        sResult.textContent = '0';
+      });
+
+      const s20Ratio = document.getElementById('s20-ratio');
+      const s20Result = document.getElementById('s20-result');
+      function calc20() {
+        const r = parseFloat(s20Ratio.value);
+        s20Result.textContent = r > 0 ? formatAmount((20 * 1000) / r) : '0';
+      }
+      s20Ratio.addEventListener('input', calc20);
+      document.getElementById('s20-reset').addEventListener('click', () => {
+        s20Ratio.value = '';
+        s20Result.textContent = '0';
+      });
+
+      // 빠른 칩
+      document.querySelectorAll('.chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const el = document.getElementById(chip.dataset.target);
+          el.value = chip.dataset.val;
+          el.dispatchEvent(new Event('input'));
+        });
+      });
+
+      // 혼합 계산
+      const mWater = document.getElementById('m-water');
+      const mixList = document.getElementById('mix-list');
+      const mCountEl = document.getElementById('m-count');
+      const mTotalEl = document.getElementById('m-total');
+
+      function createMixItem(defaultName = '', defaultRatio = '') {
+        const div = document.createElement('div');
+        div.className = 'mix-item';
+        div.innerHTML = `
+          <div class="mix-item-head">
+            <input type="text" class="mix-name" placeholder="약제명 (예: 살균제, 살충제)" value="${defaultName}" />
+            <button type="button" class="btn-del">삭제</button>
+          </div>
+          <div class="mix-grid">
+            <div class="mix-field">
+              <label>희석배수</label>
+              <div class="mix-input-group">
+                <input type="number" class="mix-input mix-ratio" inputmode="numeric" placeholder="1000" value="${defaultRatio}" min="0" step="any" />
+                <span class="unit">배</span>
+              </div>
+            </div>
+            <div class="mix-result-box">
+              <span class="label">넣을 양</span>
+              <span class="val mix-val">0</span> <span style="font-size:12px;">g(mL)</span>
             </div>
           </div>
-          <div class="mix-result-box">
-            <span class="label">넣을 양</span>
-            <span class="val mix-val">0</span> <span style="font-size:12px;">g(mL)</span>
-          </div>
-        </div>
-      `;
-      div.querySelector('.mix-ratio').addEventListener('input', calcAllMix);
-      div.querySelector('.mix-name').addEventListener('input', calcAllMix);
-      div.querySelector('.btn-del').addEventListener('click', () => {
-        div.remove();
+        `;
+        div.querySelector('.mix-ratio').addEventListener('input', calcAllMix);
+        div.querySelector('.mix-name').addEventListener('input', calcAllMix);
+        div.querySelector('.btn-del').addEventListener('click', () => {
+          div.remove();
+          calcAllMix();
+        });
+        mixList.appendChild(div);
         calcAllMix();
-      });
-      mixList.appendChild(div);
-      calcAllMix();
-    }
+      }
 
-    function calcAllMix() {
-      const w = parseFloat(mWater.value) || 0;
-      const items = document.querySelectorAll('.mix-item');
-      let sum = 0;
-      items.forEach(item => {
-        const r = parseFloat(item.querySelector('.mix-ratio').value) || 0;
-        const amt = (w > 0 && r > 0) ? (w * 1000) / r : 0;
-        item.querySelector('.mix-val').textContent = formatAmount(amt);
-        sum += amt;
-      });
-      mCountEl.textContent = items.length;
-      mTotalEl.textContent = formatAmount(sum);
-    }
+      function calcAllMix() {
+        const w = parseFloat(mWater.value) || 0;
+        const items = document.querySelectorAll('.mix-item');
+        let sum = 0;
+        items.forEach(item => {
+          const r = parseFloat(item.querySelector('.mix-ratio').value) || 0;
+          const amt = (w > 0 && r > 0) ? (w * 1000) / r : 0;
+          item.querySelector('.mix-val').textContent = formatAmount(amt);
+          sum += amt;
+        });
+        mCountEl.textContent = items.length;
+        mTotalEl.textContent = formatAmount(sum);
+      }
 
-    mWater.addEventListener('input', calcAllMix);
-    document.getElementById('btn-add-mix').addEventListener('click', () => createMixItem());
-    document.getElementById('m-reset').addEventListener('click', () => {
-      mWater.value = '20';
-      mixList.innerHTML = '';
+      mWater.addEventListener('input', calcAllMix);
+      document.getElementById('btn-add-mix').addEventListener('click', () => createMixItem());
+      document.getElementById('m-reset').addEventListener('click', () => {
+        mWater.value = '20';
+        mixList.innerHTML = '';
+        createMixItem('살균제 (예시)', '1000');
+        createMixItem('살충제 (예시)', '2000');
+        showToast('기본값으로 초기화했습니다.');
+      });
+
+      function copyTextFallback(text) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.focus();
+          textarea.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      document.getElementById('btn-copy-mix').addEventListener('click', () => {
+        const w = mWater.value || '0';
+        const lines = [`[방제 배합표 / 물 ${w}L]`];
+        document.querySelectorAll('.mix-item').forEach((item, i) => {
+          const name = item.querySelector('.mix-name').value.trim() || `약제 ${i + 1}`;
+          const ratio = item.querySelector('.mix-ratio').value || '0';
+          const amt = item.querySelector('.mix-val').textContent;
+          lines.push(`- ${name} (${ratio}배): ${amt} g(mL)`);
+        });
+        const text = lines.join('\n');
+        const ok = copyTextFallback(text);
+        showToast(ok ? '배합표를 복사했습니다.' : '복사 권한을 확인해 주세요.');
+      });
+
       createMixItem('살균제 (예시)', '1000');
       createMixItem('살충제 (예시)', '2000');
-      showToast('기본값으로 초기화했습니다.');
-    });
 
-    document.getElementById('btn-copy-mix').addEventListener('click', async () => {
-      const w = mWater.value || '0';
-      const lines = [`[방제 배합표 / 물 ${w}L]`];
-      document.querySelectorAll('.mix-item').forEach((item, i) => {
-        const name = item.querySelector('.mix-name').value.trim() || `약제 ${i + 1}`;
-        const ratio = item.querySelector('.mix-ratio').value || '0';
-        const amt = item.querySelector('.mix-val').textContent;
-        lines.push(`- ${name} (${ratio}배): ${amt} g(mL)`);
+      // 평수 물량
+      const aPyeong = document.getElementById('a-pyeong');
+      const aPreset = document.getElementById('a-preset');
+      const aRate = document.getElementById('a-rate');
+      const aWaterResult = document.getElementById('a-water-result');
+      const aSqmResult = document.getElementById('a-sqm-result');
+      const aTankResult = document.getElementById('a-tank-result');
+
+      function calcArea() {
+        const p = parseFloat(aPyeong.value) || 0;
+        const rate = parseFloat(aRate.value) || 0;
+        const water = (p / 100) * rate;
+        aWaterResult.textContent = formatAmount(water);
+        aSqmResult.textContent = Math.round(p * 3.3058).toLocaleString();
+        aTankResult.textContent = water > 0 ? formatAmount(water / 20) : '0';
+      }
+
+      aPreset.addEventListener('change', () => {
+        aRate.value = aPreset.value;
+        calcArea();
       });
-      const text = lines.join('
-');
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast('배합표를 복사했습니다.');
-      } catch {
-        showToast('복사 권한을 확인해 주세요.');
-      }
-    });
+      aPyeong.addEventListener('input', calcArea);
+      aRate.addEventListener('input', calcArea);
 
-    createMixItem('살균제 (예시)', '1000');
-    createMixItem('살충제 (예시)', '2000');
-
-    // 평수 물량
-    const aPyeong = document.getElementById('a-pyeong');
-    const aPreset = document.getElementById('a-preset');
-    const aRate = document.getElementById('a-rate');
-    const aWaterResult = document.getElementById('a-water-result');
-    const aSqmResult = document.getElementById('a-sqm-result');
-    const aTankResult = document.getElementById('a-tank-result');
-
-    function calcArea() {
-      const p = parseFloat(aPyeong.value) || 0;
-      const rate = parseFloat(aRate.value) || 0;
-      const water = (p / 100) * rate;
-      aWaterResult.textContent = formatAmount(water);
-      aSqmResult.textContent = Math.round(p * 3.3058).toLocaleString();
-      aTankResult.textContent = water > 0 ? formatAmount(water / 20) : '0';
-    }
-
-    aPreset.addEventListener('change', () => {
-      aRate.value = aPreset.value;
-      calcArea();
-    });
-    aPyeong.addEventListener('input', calcArea);
-    aRate.addEventListener('input', calcArea);
-
-    document.getElementById('btn-apply-area').addEventListener('click', () => {
-      const w = parseFloat(aWaterResult.textContent) || 0;
-      if (w > 0) {
-        mWater.value = w;
-        calcAllMix();
-        switchTab('mix');
-        showToast(`혼합 계산에 ${w}L 적용`);
-      } else {
-        showToast('면적과 물량을 입력해 주세요.');
-      }
-    });
-    calcArea();
-
-    // 즐겨찾기
-    const favListEl = document.getElementById('fav-list');
-    const fName = document.getElementById('f-name');
-    const fRatio = document.getElementById('f-ratio');
-    const fMoa = document.getElementById('f-moa');
-
-    function loadFavs() {
-      try {
-        const raw = localStorage.getItem(FAV_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveFavs(list) {
-      try {
-        localStorage.setItem(FAV_KEY, JSON.stringify(list));
-      } catch {}
-    }
-
-    function renderFavs() {
-      const favs = loadFavs();
-      favListEl.innerHTML = '';
-      if (favs.length === 0) {
-        favListEl.innerHTML = '<div class="empty-msg">저장된 약제가 없습니다.<br />위 입력칸에 자주 쓰는 약제를 추가해 보세요.</div>';
-        return;
-      }
-
-      favs.forEach((item, idx) => {
-        const div = document.createElement('div');
-        div.className = 'fav-item';
-        const badge = item.moa ? `<span class="fav-badge">${item.moa}</span>` : '';
-        div.innerHTML = `
-          <div class="fav-info">
-            <div class="fav-title">${item.name}</div>
-            <div class="fav-meta">${badge}희석배수 ${Number(item.ratio).toLocaleString()}배 (20L당 ${formatAmount(20000 / Number(item.ratio))}g/mL)</div>
-          </div>
-          <div class="fav-actions">
-            <button type="button" class="btn-secondary btn-use-fav">추가</button>
-            <button type="button" class="btn-del btn-del-fav">삭제</button>
-          </div>
-        `;
-        div.querySelector('.btn-use-fav').addEventListener('click', () => {
-          const displayName = item.moa ? `${item.name} (${item.moa})` : item.name;
-          createMixItem(displayName, item.ratio);
+      document.getElementById('btn-apply-area').addEventListener('click', () => {
+        const w = parseFloat(aWaterResult.textContent) || 0;
+        if (w > 0) {
+          mWater.value = w;
+          calcAllMix();
           switchTab('mix');
-          showToast(`${item.name} 추가됨`);
-        });
-        div.querySelector('.btn-del-fav').addEventListener('click', () => {
-          const next = loadFavs().filter((_, i) => i !== idx);
-          saveFavs(next);
-          renderFavs();
-          showToast('삭제되었습니다.');
-        });
-        favListEl.appendChild(div);
+          showToast(`혼합 계산에 ${w}L 적용`);
+        } else {
+          showToast('면적과 물량을 입력해 주세요.');
+        }
       });
-    }
+      calcArea();
 
-    document.getElementById('btn-save-fav').addEventListener('click', () => {
-      const name = fName.value.trim();
-      const ratio = parseFloat(fRatio.value);
-      const moa = fMoa.value.trim();
-      if (!name || !ratio || ratio <= 0) {
-        showToast('약제명과 희석배수를 입력해 주세요.');
-        return;
+      // 즐겨찾기
+      const favListEl = document.getElementById('fav-list');
+      const fName = document.getElementById('f-name');
+      const fRatio = document.getElementById('f-ratio');
+      const fMoa = document.getElementById('f-moa');
+
+      function loadFavs() {
+        try {
+          const raw = localStorage.getItem(FAV_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (err) {
+          return [];
+        }
       }
-      const favs = loadFavs();
-      favs.unshift({ name, ratio, moa });
-      saveFavs(favs);
-      fName.value = '';
-      fRatio.value = '';
-      fMoa.value = '';
-      renderFavs();
-      showToast('즐겨찾기에 저장됨');
-    });
-    renderFavs();
 
-    // 조견표
-    const ratios = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000];
-    const waters = [10, 20, 100, 200, 500];
-    const tbody = document.getElementById('ref-table-body');
-    ratios.forEach(r => {
-      const tr = document.createElement('tr');
-      const tdRatio = document.createElement('td');
-      tdRatio.textContent = r.toLocaleString() + '배';
-      tr.appendChild(tdRatio);
-      waters.forEach(w => {
-        const td = document.createElement('td');
-        td.textContent = formatAmount((w * 1000) / r);
-        tr.appendChild(td);
+      function saveFavs(list) {
+        try {
+          localStorage.setItem(FAV_KEY, JSON.stringify(list));
+        } catch (err) {
+          // 스토리지 접근 불가 시 무시
+        }
+      }
+
+      function renderFavs() {
+        const favs = loadFavs();
+        favListEl.innerHTML = '';
+        if (favs.length === 0) {
+          favListEl.innerHTML = '<div class="empty-msg">저장된 약제가 없습니다.<br />위 입력칸에 자주 쓰는 약제를 추가해 보세요.</div>';
+          return;
+        }
+
+        favs.forEach((item, idx) => {
+          const div = document.createElement('div');
+          div.className = 'fav-item';
+          const badge = item.moa ? `<span class="fav-badge">${item.moa}</span>` : '';
+          div.innerHTML = `
+            <div class="fav-info">
+              <div class="fav-title">${item.name}</div>
+              <div class="fav-meta">${badge}희석배수 ${Number(item.ratio).toLocaleString()}배 (20L당 ${formatAmount(20000 / Number(item.ratio))}g/mL)</div>
+            </div>
+            <div class="fav-actions">
+              <button type="button" class="btn-secondary btn-use-fav">추가</button>
+              <button type="button" class="btn-del btn-del-fav">삭제</button>
+            </div>
+          `;
+          div.querySelector('.btn-use-fav').addEventListener('click', () => {
+            const displayName = item.moa ? `${item.name} (${item.moa})` : item.name;
+            createMixItem(displayName, item.ratio);
+            switchTab('mix');
+            showToast(`${item.name} 추가됨`);
+          });
+          div.querySelector('.btn-del-fav').addEventListener('click', () => {
+            const next = loadFavs().filter((_, i) => i !== idx);
+            saveFavs(next);
+            renderFavs();
+            showToast('삭제되었습니다.');
+          });
+          favListEl.appendChild(div);
+        });
+      }
+
+      document.getElementById('btn-save-fav').addEventListener('click', () => {
+        const name = fName.value.trim();
+        const ratio = parseFloat(fRatio.value);
+        const moa = fMoa.value.trim();
+        if (!name || !ratio || ratio <= 0) {
+          showToast('약제명과 희석배수를 입력해 주세요.');
+          return;
+        }
+        const favs = loadFavs();
+        favs.unshift({ name, ratio, moa });
+        saveFavs(favs);
+        fName.value = '';
+        fRatio.value = '';
+        fMoa.value = '';
+        renderFavs();
+        showToast('즐겨찾기에 저장됨');
       });
-      tbody.appendChild(tr);
-    });
+      renderFavs();
+
+      // 조견표
+      const ratios = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000];
+      const waters = [10, 20, 100, 200, 500];
+      const tbody = document.getElementById('ref-table-body');
+      ratios.forEach(r => {
+        const tr = document.createElement('tr');
+        const tdRatio = document.createElement('td');
+        tdRatio.textContent = r.toLocaleString() + '배';
+        tr.appendChild(tdRatio);
+        waters.forEach(w => {
+          const td = document.createElement('td');
+          td.textContent = formatAmount((w * 1000) / r);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    })();
   </script>
 </body>
 </html>
